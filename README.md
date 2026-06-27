@@ -15,12 +15,22 @@ Although this is also because I have only tried 3mm balls. At some point I would
 
 So far I have only 6 mm balls as the large size as well.
 
+## Strategy
+
+The OpenSCAD model was the first attempt. Where we carve a donut and then pocket out the raceway.
+
+The FreeCAD model has evolved to use a single master sketch and revolve the inner and outer races about the Z axis.
+
+Both use a 'gothic arch' approach for the ball track groove.
+
 ## Printing
 
 I have tried PETG, PETG-CF. 2 mm layer height. No supports.
 
-I discovered the xy-scaling needs to be adjusted in the slicer
-depending on the material and even the size of the bearing to get dimensional accuracy and tight fit of the balls between the races.
+I first adjusted the xy-scaling in the slicer but I was not happy with this requirement,
+as depending on the material and even the size of the bearing we had to fight to get dimensional accuracy.
+
+The FreeCad model now supports adjustment
 
 ## Reference
 

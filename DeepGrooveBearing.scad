@@ -53,12 +53,17 @@
 // -------
 // 1.0 - Initial release
 // 1.1 - Took tighter control of $fn parameter to make races smoother
-// 1.2 - [thein, 2026-02-16] Adjust print tolerance
+// 1.2 - [thein, 2026-02-16]
+//        * Allow ball size to be set
+//        * Adjust print tolerance, specify min feature size
+//        * Allow pieces to be printed separately
+//        * Allow to specify inner and outer corner roundings`
 //----------------------------------------------------------------------
 
 
-render_races= true;
+render_inner_race= true;
 render_cage = true;
+render_outer_race = true;
 
 min_feature_size = 0.4;
 min_cage_thickness = 4* min_feature_size;
@@ -139,35 +144,73 @@ module DeepGrooveCage(d=14, h=8, ball_diam=4, ball_count=0, margin=0.275) {
     }
 }
 
-module DeepGrooveBearing(d=8, D=22, h=7, ball_diam=4, ball_count=0, margin=.01) {
-    fn = PI*D/0.8;
-    thickness = (D-d)/2;
-    raceDiam = thickness+d;
-    translate([0,0,h/2]) {
-      if (render_races) {
+
+module DeepGrooveBearing(
+  d=8,
+  D=22,
+  h=7,
+  ball_diam=4,
+  ball_count=0,
+  margin=.01,
+  render_inner_race=true,
+  render_cage=true,
+  render_outer_race=true,
+  inner_corner_rounding = 1.0,
+  outer_corner_rounding = 1.0) {
+  fn = PI*D/0.8;
+  thickness = (D-d)/2;
+  raceDiam = thickness+d; // Center line of the balls
+
+  translate([0,0,h/2]) {
+    if (render_inner_race) {
+      intersection() {
         difference() {
             rotate_extrude(convexity=10, $fn=fn, start=0)
                 translate([raceDiam/2,0,0])
-                    offset(r=+1) offset(delta=-1)
-                        square([thickness,h], center=true);
+                   offset(r=inner_corner_rounding)
+                     offset(delta=-inner_corner_rounding)
+
+                        square([thickness, h], center=true);
+
             DeepGrooveRaceWay(d=raceDiam, h=h, ball_diam=ball_diam, margin=margin);
         }
+      cylinder(d=raceDiam, h=h+2, center=true, $fn=fn);
       }
-        if (render_cage) {
-          DeepGrooveCage(
-            d=raceDiam,
-            h=h,
-            ball_diam=ball_diam,
-            ball_count=ball_count,
-            margin=0.1 );
-        }
     }
+
+    if (render_outer_race) {
+      difference() {
+        difference() {
+            rotate_extrude(convexity=10, $fn=fn, start=0)
+                translate([raceDiam/2,0,0])
+                   offset(r=outer_corner_rounding)
+                     offset(delta=-outer_corner_rounding)
+                        square([thickness, h], center=true);
+
+            DeepGrooveRaceWay(d=raceDiam, h=h, ball_diam=ball_diam, margin=margin);
+        }
+        cylinder(d=raceDiam, h=h+2, center=true, $fn=fn);
+      }
+
+    }
+    if (render_cage) {
+      DeepGrooveCage(
+        d=raceDiam,
+        h=h,
+        ball_diam=ball_diam,
+        ball_count=ball_count,
+        margin=0.1 );
+    }
+  }
 }
 
 // not possible module Bearing623()  { DeepGrooveBearing(d=3, D=10, h=4, ball_diam=3); }
 module Bearing633()  { DeepGrooveBearing(d=3, D=13, h=5, ball_diam=3); }
 module Bearing604()  { DeepGrooveBearing(d=4, D=12, h=4, ball_diam=3); }
 module Bearing695()  { DeepGrooveBearing(d=5, D=13, h=4, ball_diam=3); }
+//not printable module Bearing686()  { DeepGrooveBearing(d=6, D=13, h=5, ball_diam=3, ball_count=5); }
+
+module Bearing696()  { DeepGrooveBearing(d=6, D=15, h=5, ball_diam=3, ball_count=5); }
 module Bearing608()  { DeepGrooveBearing(8, 22, 7); }
 module Bearing609()  { DeepGrooveBearing(9, 24, 7); }
 module Bearing6000() { DeepGrooveBearing(10, 26, 8); }
@@ -189,7 +232,8 @@ module Bearing6709() { DeepGrooveBearing(45, 55, 6, ball_diam=3); }
 //DeepGrooveBearing(d=17, D=26, h=5, ball_diam=3, margin=0.001);
 
 //Bearing623(); This is not even possible
-//Bearing633(); // printable, but very flimsy - 4mm i.d. !
+//Bearing604(); // printable, but very flimsy - 4mm i.d. !
+//Bearing696();
 //Bearing695(); // Yes, fits 5mm shaft, using xy adjust= -0.067
 //Bearing604();
 //Bearing608();
@@ -200,9 +244,13 @@ module Bearing6709() { DeepGrooveBearing(45, 55, 6, ball_diam=3); }
 //Bearing6901();
 
 // Use this for calibrating prints. Expecting 15mm i.d.
-Bearing6002(); // Using xy-adjust 0.08.. 0.067 is too 'cogging', 0.1 is too loose.
+//Bearing6002(); // Using xy-adjust 0.08.. 0.067 is too 'cogging', 0.1 is too loose.
 //Bearing6002_3mm(); // this is possible but not practical.
 
-//translate([0,+24+26+32+40,0]) Bearing6004();
-//translate([0,0,0]) Bearing6820();
-//Bearing6709(); // 45mm i.d. 55mm o.d.
+
+DeepGrooveBearing(d=3, D=11, h=6, ball_diam=2, ball_count=5,
+  render_inner_race=render_inner_race,
+  render_cage=render_cage,
+  render_outer_race=render_outer_race,
+  inner_corner_rounding=0,
+  outer_corner_rounding=0);

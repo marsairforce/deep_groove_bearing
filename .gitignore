@@ -13,6 +13,7 @@
 *.lck
 # Backup files created by FreeCAD (e.g., filename.FCStd1)
 *.FCStd?
+*.FCBak
 # Thumbnail and UI state files
 *.FCStd.bak
 .directory
